@@ -1,65 +1,84 @@
 # 💼 Employee Management System (EMS)
 
-A modern, responsive, and full-featured Employee Management System built with React.js, Vite, and Tailwind CSS. It provides role-based dashboards for Administrators and Employees to manage, track, and update workspace tasks efficiently with a clean and professional Blue & White theme.
+A modern, responsive Employee Management System built with **React 19**, **Vite**, and **Tailwind CSS v4**. It provides role-based **Admin** and **Employee** portals with persistent task workflows, activity history tracking, editable profiles with compressed avatar uploads, personalized time-based greetings, and a private recipient-isolated notification system backed by Context API and `localStorage`.
 
 ---
 
-## Key Features
+## ✨ Key Features
 
-### 🔐 1. Role-Based Authentication
-- Dual Portal Access: Single login screen intelligently authenticates both Administrators and Employees.
-- Session Persistence: Saves logged-in user credentials and role in localStorage.
-- Preloaded Demo Credentials:
+### 🔐 1. Role-Based Authentication & Persistence
+- **Dual Portal Access**: Single login portal authenticates both Administrators and Employees.
+- **Session & Data Persistence**: Persists `employees`, `admin`, `loggedInUser`, and `ems_notifications` in `localStorage` with cross-tab `storage` event synchronization.
+- **Preloaded Demo Credentials**:
   - Admin: `admin@me.com` | Password: `123`
-  - Employee: `employee1@example.com` (to `employee5@example.com`) | Password: `123`
+  - Employees: `employee1@example.com` through `employee5@example.com` | Password: `123`
 
-### 👑 2. Admin Dashboard
-- Welcome Navigation Bar: Displays personalized greetings, status indicator, and quick logout.
-- Task Creation & Assignment Form:
-  - Assign tasks to specific employees by name.
-  - Set task title, category (Development, Design, Bug Fix, etc.), deadline date, and comprehensive task description.
-- Team-Wide Task Overview:
-  - Live summary table tracking every team member.
-  - Real-time task counter breakdown: New Tasks, Active Tasks, Completed Tasks, and Failed Tasks.
+### 👑 2. Admin Portal
+- **Personalized Top Header**: Displays time-based greeting (`Good Morning / Afternoon / Evening / Night, <Name>!`), private notification bell with unread count, and clickable Admin profile summary.
+- **Sidebar & Mobile Drawer**: Fixed desktop sidebar (`Dashboard`, `Employees`, `All Tasks`, `Create Task`, `Task History`, and `Logout`) with a collapsible mobile drawer.
+- **Admin Dashboard Overview**:
+  - Four live statistics cards: `Total Employees`, `Total Tasks`, `Completed Tasks`, and `Pending Tasks`.
+  - Four `Task Overview` status cards (`New Tasks`, `Accepted Tasks`, `Completed Tasks`, `Failed Tasks`).
+  - `Recent Tasks` table (latest 5 tasks with due date, priority/category, and status badges).
+  - `Employees Overview` table with quick navigation to `Employees Management`.
+- **Create Task (`CreateTask.jsx`)**: Two-column task assignment form that saves tasks to `localStorage`, updates `AuthContext`, records `"Task Assigned"` in the employee's history, and sends a private notification to the assigned employee.
+- **Task History**: Aggregated activity log across all employees.
+- **Admin My Profile (`AdminProfile.jsx`)**:
+  - Editable Personal Information (`Full Name`, `Email Address`, `Phone Number`, `Date of Birth`, `Gender`, `Address`) and compressed profile picture upload (`≤ 5 MB`, resized via `<canvas>`).
+  - Read-only `Admin Information` and `Account Information` sections with `Administrator` role badge.
 
-### 👨‍💻 3. Employee Dashboard
-- Personalized Header: Greets the employee by first name with dynamic user avatar initials.
-- Statistics Cards: Modern metric cards displaying live counts for New Tasks, Accepted / In-Progress Tasks, Completed Tasks, and Failed Tasks.
-- Horizontal Task Carousel:
-  - Smooth horizontal scrolling for task cards.
-  - Category badges, scheduled due dates, titles, and descriptions.
-  - Interactive action buttons for employees to Accept, Mark as Completed, or Mark as Failed.
+### 👨‍💻 3. Employee Portal
+- **Personalized Top Header**: Displays time-based greeting, private notification bell with unread badge, and clickable Employee profile summary.
+- **Sidebar & Mobile Drawer**: Navigation tabs for `Dashboard`, `My Tasks`, `New Tasks`, `Accepted Tasks`, `Completed Tasks`, `Failed Tasks`, `My History`, and `Logout`.
+- **Live Task Workflow & Synchronization**:
+  - Four clickable statistics cards (`New Tasks`, `Completed Tasks`, `Accepted Tasks`, `Failed Tasks`) synced directly with `data.tasks`.
+  - Responsive 3-column task grid (`TaskList.jsx`) with working actions:
+    - **New Tasks**: `Accept Task` moves the task to `Accepted Tasks`.
+    - **Accepted Tasks**: `Mark as Completed` or `Mark as Failed` (with confirmation prompt).
+    - **Completed / Failed Tasks**: Read-only status views preserving task details.
+  - All status updates immediately sync `taskNumbers`, `localStorage`, `AuthContext`, `My History`, and Admin notifications.
+- **My History (`EmployeeHistory.jsx`)**:
+  - Real per-employee activity tracking (`Task Assigned`, `Task Accepted`, `Task Completed`, `Task Failed`) with dynamic summary cards (`Total Activities`, `Completed Activities`, `Failed Activities`).
+  - Working search by task title, date filter, activity type dropdown, and empty states.
+- **Employee My Profile (`EmployeeProfile.jsx`)**:
+  - Editable Personal Information (`Full Name`, `Phone Number`, `Date of Birth`, `Gender`, `Address`) and compressed profile picture upload with initials fallback.
+  - Read-only `Employment Information` and `Account Information` sections with `Employee` role badge.
+
+### 🔔 4. Private Notification System
+- **Recipient Isolation**: Notifications are stored in `ems_notifications` and filtered strictly by `recipientRole` and `recipientId`.
+- **Event Triggers**:
+  - **Admin → Employee**: `New Task Assigned` with task title, due date, and short description preview.
+  - **Employee → Admin**: `Task Accepted`, `Task Completed`, and `Task Failed` notifications.
+  - **Automatic Overdue Detection**: Checks incomplete (`New` / `Accepted`) tasks past their `taskDate` deadline on load/refresh and notifies both Admin and the assigned Employee without duplicate alerts or changing task status.
+- **Dropdown Controls**: Unread count badge, `Mark as read`, `Mark all as read`, click-to-navigate to the relevant task view, and cross-tab synchronization.
+
+### 📱 5. Responsive Design (`300px` – `1920px`)
+- Fluid layouts tested across small mobile (`300px–430px`), tablet (`768px`), laptop (`1024px`), and desktop (`1280px–1920px`) with collapsible drawers, `min-w-0` overflow guards, and contained horizontal table scrolling.
 
 ---
 
 ## 🎨 Design & Color System (Blue & White Theme)
 
-The application has been styled with an enterprise-grade Blue & White color palette for high contrast, clean hierarchy, and modern aesthetics:
-
 | Token | Hex Code | Role in Interface |
 |---|---|---|
 | Primary Blue | `#2563EB` | Primary buttons, active badges, key accents |
 | Dark Blue | `#1D4ED8` | Button hover states, deep interactive elements |
-| Light Blue | `#DBEAFE` | Badge backgrounds, avatar pills, icon containers |
-| Main Background | `#F1F5F9` | Slate background providing comfortable contrast |
+| Light Blue | `#DBEAFE` / `#EFF6FF` | Badge backgrounds, avatar pills, active sidebar states |
+| Main Background | `#F1F5F9` / `#F8FAFC` | Slate background providing comfortable contrast |
 | Cards & Panels | `#FFFFFF` | Elevated white surfaces, forms, and cards |
 | Main Text | `#1E293B` | High-contrast dark slate for headings & primary copy |
 | Secondary Text | `#64748B` | Subtle slate for descriptions, timestamps & labels |
 | Borders & Dividers | `#E2E8F0` | Clean, subtle borders and section separators |
 
-### 🔤 Typography & UX Details
-- Font: Google's Inter font family for clean readability across all devices.
-- Micro-interactions: Subtle hover elevations, tactile button click effects (`active:scale-95`), and tailored smooth scrollbars.
-
 ---
 
 ## 🛠️ Tech Stack
 
-- Frontend Framework: [React 19](https://react.dev/)
-- Build Tool: [Vite](https://vitejs.dev/)
-- Styling: [Tailwind CSS v4](https://tailwindcss.com/)
-- State Management: React Context API (`AuthProvider`), React Hooks (`useState`, `useEffect`, `useContext`)
-- Storage: Browser `localStorage` for offline persistence
+- **Frontend Framework**: [React 19](https://react.dev/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) (`@tailwindcss/vite`)
+- **State Management**: React Context API (`AuthProvider`), React Hooks (`useState`, `useEffect`, `useContext`, `useRef`)
+- **Storage**: Browser `localStorage` (`employees`, `admin`, `loggedInUser`, `ems_notifications`)
 
 ---
 
@@ -67,67 +86,50 @@ The application has been styled with an enterprise-grade Blue & White color pale
 
 ```text
 employee-management-system/
-├── public/                 # Static assets & favicon
+├── public/
+│   ├── favicon.svg
+│   └── icons.svg
 ├── src/
-│   ├── assets/             # Images and design assets
+│   ├── assets/
+│   │   ├── hero.png
+│   │   ├── react.svg
+│   │   └── vite.svg
 │   ├── components/
 │   │   ├── Auth/
-│   │   │   └── Login.jsx           # Clean card-based login portal
+│   │   │   └── Login.jsx               # Role-based login portal
 │   │   ├── Dashboard/
-│   │   │   ├── AdminDashboard.jsx  # Admin management view
-│   │   │   └── EmployeeDasboard.jsx# Employee dashboard view
+│   │   │   ├── AdminDashboard.jsx      # Admin portal, sidebar, overview & history
+│   │   │   ├── AdminProfile.jsx        # Editable Admin profile & read-only role info
+│   │   │   ├── EmployeeDasboard.jsx    # Employee portal, sidebar & task workflow
+│   │   │   ├── EmployeeHistory.jsx     # Employee activity history with search & filters
+│   │   │   └── EmployeeProfile.jsx     # Editable Employee profile & read-only job info
 │   │   ├── TaskList/
-│   │   │   ├── TaskList.jsx        # Horizontal scroll container
-│   │   │   ├── AcceptTask.jsx      # Active/in-progress task card
-│   │   │   ├── NewTask.jsx         # New incoming task card
-│   │   │   ├── CompleteTask.jsx    # Completed task card
-│   │   │   └── FailedTask.jsx      # Failed task card
+│   │   │   ├── TaskList.jsx            # Responsive task grid & status filtering
+│   │   │   ├── NewTask.jsx             # New task card with Accept Task action
+│   │   │   ├── AcceptTask.jsx          # Accepted task card with Complete/Fail actions
+│   │   │   ├── CompleteTask.jsx        # Completed task card
+│   │   │   └── FailedTask.jsx          # Failed task card
 │   │   └── other/
-│   │       ├── Header.jsx          # Top navigation bar with logout
-│   │       ├── CreateTask.jsx      # Task assignment form
-│   │       ├── AllTask.jsx         # Team task overview table
-│   │       └── TaskListNumber.jsx  # 4-column metric statistics cards
+│   │       ├── Header.jsx              # Employee header & Admin fallback header
+│   │       ├── NotificationBell.jsx    # Private notification bell & dropdown panel
+│   │       ├── CreateTask.jsx          # Admin task creation & assignment form
+│   │       ├── AllTask.jsx             # Team-wide task overview table
+│   │       └── TaskListNumber.jsx      # 4-column task statistics cards
 │   ├── context/
-│   │   └── AuthProvider.jsx        # Global authentication & data context
+│   │   └── AuthProvider.jsx            # Global auth/employee state & overdue check
 │   ├── utils/
-│   │   └── localStorage.jsx        # Mock employee dataset & persistence
-│   ├── App.jsx                     # Root router & role controller
-│   ├── index.css                   # Tailwind v4 imports & custom scrollbar styles
-│   └── main.jsx                    # Application entry point
-├── index.html                      # HTML template with Google Inter font
-├── package.json                    # Project dependencies and scripts
-└── vite.config.js                  # Vite & Tailwind configuration
+│   │   ├── localStorage.jsx            # Initial employee/admin seed & storage helpers
+│   │   └── notifications.js            # Time greeting, private notifications & overdue logic
+│   ├── App.css
+│   ├── App.jsx                         # Root role-based router & session hydration
+│   ├── index.css                       # Tailwind v4 imports & custom scrollbars
+│   └── main.jsx                        # Application entry point
+├── eslint.config.js
+├── index.html                          # HTML template with Google Inter font
+├── package.json                        # Project dependencies and scripts
+├── README.md                           # Project documentation
+└── vite.config.js                      # Vite & Tailwind configuration
 ```
-
----
-
-## 🚀 Getting Started
-
-Follow these steps to run the project locally on your machine:
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/Wasif-Islam89/employee-management-system
-cd employee-management-system
-```
-
-### 2. Install dependencies
-```bash
-npm install
-```
-
-### 3. Start the development server
-```bash
-npm run dev
-```
-Open your browser and navigate to `http://localhost:5173`.
-
-### 4. Build for production
-```bash
-npm run build
-```
-
----
 
 ## 🔑 Login Credentials
 
@@ -142,5 +144,3 @@ npm run build
 
 ---
 
-## 📄 License
-This project is open-source and available under the [MIT License](LICENSE).

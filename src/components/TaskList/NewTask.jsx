@@ -1,29 +1,27 @@
 import React from "react";
 
-const NewTask = ({ data }) => {
+const NewTask = ({ data, onAccept }) => {
   return (
-    <div className="flex-shrink-0 w-[320px] p-6 bg-white border border-[#E2E8F0] hover:border-blue-400 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between min-h-[260px]">
-      <div>
-        <div className="flex items-center justify-between">
-          <h3 className="bg-[#DBEAFE] text-[#1D4ED8] border border-blue-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
+    <div className="w-full min-w-0 p-4 sm:p-5 bg-white border border-slate-200/80 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex flex-col justify-between min-h-[190px] sm:min-h-[210px]">
+      <div className="min-w-0">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="bg-[#EFF6FF] text-[#2563EB] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
             {data.category}
-          </h3>
-          <h4 className="text-xs font-medium text-[#64748B] flex items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
+          </span>
+          <span className="text-xs font-medium text-slate-400">
             {data.taskDate}
-          </h4>
+          </span>
         </div>
-        <h2 className="mt-4 text-lg font-bold text-[#1E293B] leading-snug">{data.taskTitle}</h2>
-        <p className="text-sm text-[#64748B] mt-2 leading-relaxed line-clamp-3">{data.taskDescription}</p>
+        <h2 className="mt-3.5 text-[15px] font-bold text-slate-900 leading-snug break-words">{data.taskTitle}</h2>
+        <p className="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-3 break-words">{data.taskDescription}</p>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
-        <button className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium py-2.5 px-4 rounded-xl text-xs shadow-sm shadow-blue-500/20 transition-all cursor-pointer text-center active:scale-95">
+      <div className="mt-5">
+        <button
+          type="button"
+          onClick={onAccept}
+          className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer text-center active:scale-[0.99]"
+        >
           Accept Task
         </button>
       </div>

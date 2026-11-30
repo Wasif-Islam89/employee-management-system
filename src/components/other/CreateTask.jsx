@@ -1,5 +1,6 @@
 import React, { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthProvider";
+import { addPrivateNotification } from "../../utils/notifications";
 
 const CreateTask = () => {
   const [userData, setUserData] = useContext(AuthContext);
@@ -15,27 +16,103 @@ const CreateTask = () => {
   const submitHandler = (e) => {
     e.preventDefault();
 
+    const trimmedTitle = taskTitle.trim();
+    const trimmedAssignTo = assignTo.trim();
+    if (!trimmedTitle || !trimmedAssignTo) return;
+
+    const now = new Date();
+    const taskId = `task-${now.getTime()}`;
     const taskObj = {
-      taskTitle,
-      taskDescription,
+      id: taskId,
+      taskTitle: trimmedTitle,
+      taskDescription: taskDescription.trim(),
       taskDate,
-      category,
+      category: category.trim(),
       active: false,
       newTask: true,
       failed: false,
       completed: false,
     };
 
-    const data = userData;
+    let assignedEmployee = null;
+    const data = (userData || []).map((elem) => {
+      if (
+        elem.firstName?.toLowerCase() === trimmedAssignTo.toLowerCase()
+      ) {
+        assignedEmployee = elem;
+        const updatedTasks = [...(elem.tasks || []), taskObj];
+        const assignmentHistory = {
+          id: `act-${elem.Id}-${taskId}-New-${now.getTime()}`,
+          taskId,
+          taskTitle: trimmedTitle,
+          employeeId: elem.Id,
+          activityType: "Task Assigned",
+          previousStatus: "",
+          newStatus: "New",
+          date: now.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          }),
+          isoDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+            2,
+            "0"
+          )}-${String(now.getDate()).padStart(2, "0")}`,
+          time: now.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          }),
+          timestamp: now.getTime(),
+        };
 
-    data.forEach(function (elem) {
-      if (assignTo == elem.firstName) {
-        elem.tasks.push(taskObj);
-        elem.taskNumbers.newTask = elem.taskNumbers.newTask + 1;
+        return {
+          ...elem,
+          tasks: updatedTasks,
+          taskNumbers: {
+            ...elem.taskNumbers,
+            newTask: (elem.taskNumbers?.newTask || 0) + 1,
+          },
+          history: [assignmentHistory, ...(elem.history || [])],
+        };
       }
+      return elem;
     });
+
+    if (!assignedEmployee) return;
+
+    localStorage.setItem("employees", JSON.stringify(data));
     setUserData(data);
-    // console.log(data);
+
+    const parsedDate = taskDate ? new Date(`${taskDate}T00:00:00`) : null;
+    const displayDate =
+      parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+        : taskDate || "No deadline";
+
+    const cleanDesc = taskDescription.trim();
+    const shortDesc =
+      cleanDesc.length > 85 ? `${cleanDesc.slice(0, 82)}...` : cleanDesc;
+
+    const messageLines = [
+      "Admin has assigned you a new task.",
+      `Task: ${trimmedTitle}`,
+      `Date: ${displayDate}`,
+      ...(shortDesc ? [`Description: ${shortDesc}`] : []),
+    ];
+
+    addPrivateNotification({
+      recipientId: assignedEmployee.Id,
+      recipientRole: "employee",
+      title: "New Task Assigned",
+      message: messageLines.join("\n"),
+      type: "task_assigned",
+      taskId,
+    });
 
     setTaskTitle("");
     setCategory("");

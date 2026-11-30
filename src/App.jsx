@@ -5,19 +5,25 @@ import AdminDashboard from "./components/Dashboard/AdminDashboard";
 import { getLocalStorage, setLocalStorage } from "./utils/localStorage";
 import { AuthContext } from "./context/AuthProvider";
 
-const App = () => {
-  const [user, setUser] = useState(null);
-  const [loggedInUserData, setLoggedInUserData] = useState(null);
-  const [userData, setUserData] = useContext(AuthContext);
-  useEffect(() => {
-    const loggedInUser = localStorage.getItem("loggedInUser");
+const getSavedSession = () => {
+  try {
+    const raw = localStorage.getItem("loggedInUser");
+    if (!raw) return { role: null, data: null };
+    const parsed = JSON.parse(raw);
+    return {
+      role: parsed?.role || null,
+      data: parsed?.data || null,
+    };
+  } catch {
+    return { role: null, data: null };
+  }
+};
 
-    if (loggedInUser) {
-      const userData = JSON.parse(loggedInUser);
-      setUser(userData.role);
-      setLoggedInUserData(userData.data);
-    }
-  }, []);
+const App = () => {
+  const initialSession = getSavedSession();
+  const [user, setUser] = useState(initialSession.role);
+  const [loggedInUserData, setLoggedInUserData] = useState(initialSession.data);
+  const [userData, setUserData] = useContext(AuthContext);
 
   const handleLogin = (email, password) => {
     if (email == "admin@me.com" && password == "123") {
@@ -40,13 +46,22 @@ const App = () => {
     }
   };
 
+  const activeEmployeeData =
+    user == "employee" && userData && loggedInUserData
+      ? userData.find(
+          (emp) =>
+            emp.Id === loggedInUserData.Id ||
+            emp.email === loggedInUserData.email
+        ) || loggedInUserData
+      : loggedInUserData;
+
   return (
     <>
       {!user ? <Login handleLogin={handleLogin} /> : ""}
       {user == "admin" ? (
         <AdminDashboard changeUser={setUser} />
       ) : user == "employee" ? (
-        <EmployeeDasboard changeUser={setUser} data={loggedInUserData} />
+        <EmployeeDasboard changeUser={setUser} data={activeEmployeeData} />
       ) : null}
     </>
   );
