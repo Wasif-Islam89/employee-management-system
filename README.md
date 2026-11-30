@@ -143,4 +143,3 @@ employee-management-system/
 | Employee 5 | `employee5@example.com` | `123` |
 
 ---
-
