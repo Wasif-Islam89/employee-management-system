@@ -360,12 +360,23 @@ const AdminProfile = ({ adminData, onAdminUpdate }) => {
                 ID: {adminId}
               </span>
             )}
-            {isEditing && (
-              <span className="text-[11px] text-[#2563EB] font-medium">
-                {isProcessingImage
-                  ? "Processing image..."
-                  : "Click the camera icon to select a new profile photo"}
-              </span>
+            {isEditing && (isProcessingImage || formData.profilePicture) && (
+              <div className="flex flex-wrap items-center gap-2.5">
+                {isProcessingImage && (
+                  <span className="text-[11px] text-[#2563EB] font-medium">
+                    Processing image...
+                  </span>
+                )}
+                {formData.profilePicture && !isProcessingImage && (
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange("profilePicture", "")}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium transition-colors cursor-pointer"
+                  >
+                    Remove Photo
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
